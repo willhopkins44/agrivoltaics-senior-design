@@ -32,28 +32,27 @@
   <title>Vinovoltaics</title>
   <link rel="manifest" href="manifest.json">
 
-  <script>
-    // The value below is injected by flutter build, do not touch.
-    var serviceWorkerVersion = null;
-  </script>
-  <!-- Recaptcha script https://pub.dev/packages/g_recaptcha_v3 -->
-  <script src="https://www.google.com/recaptcha/api.js?render=6LfzobQlAAAAAHFj8WZMcGQMNmq_JBZ027jlukgP"></script>
   <!-- This script adds the flutter initialization JS code -->
+
   <script src="flutter.js" defer></script>
 </head>
 <body>
   <script>
+    {{flutter_js}}
+    {{flutter_build_config}}
+
     window.addEventListener('load', function(ev) {
-      // Download main.dart.js
-      _flutter.loader.loadEntrypoint({
-        serviceWorker: {
-          serviceWorkerVersion: serviceWorkerVersion,
-        }
-      }).then(function(engineInitializer) {
-        return engineInitializer.initializeEngine();
-      }).then(function(appRunner) {
-        return appRunner.runApp();
-      });
+      _flutter.loader.load();
+
+      // Disable autofill on all inputs
+      setTimeout(() => {
+        document.querySelectorAll('input').forEach(input => {
+          input.setAttribute('autocomplete', 'off');
+          input.setAttribute('autocorrect', 'off');
+          input.setAttribute('autocapitalize', 'off');
+          input.setAttribute('spellcheck', 'false');
+        });
+      }, 1000); // delay to wait for Flutter to render inputs
     });
   </script>
 </body>
