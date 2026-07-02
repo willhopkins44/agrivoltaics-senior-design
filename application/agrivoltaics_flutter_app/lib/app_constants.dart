@@ -1,4 +1,23 @@
 abstract class AppConstants {
+  static const double desktopMinWidth = 1280;
+  static const String organizationCreationAllowedUid =
+      '2qeg0hRKEPbJX4mIwtjZcsEVWFx2';
+  static const String organizationCreationAllowedEmail = 'mahsenr2@gmail.com';
+
+  static bool canCreateOrganizationForUser({String? uid, String? email}) {
+    if (uid != organizationCreationAllowedUid) {
+      return false;
+    }
+
+    if (email == null || email.trim().isEmpty) {
+      return true;
+    }
+
+    return email.trim().toLowerCase() == organizationCreationAllowedEmail;
+  }
+  
+  static const String helpPdfUrl = '/help/help.pdf';
+
   static const String influxdbUrl = String.fromEnvironment(
     'INFLUXDB_URL',
     defaultValue: ''
@@ -27,13 +46,25 @@ abstract class AppConstants {
   static List<String> authorizedEmails = const String.fromEnvironment(
     'AUTHORIZED_EMAILS',
     defaultValue: ''
-  ).split('|');
+  ).split(RegExp(r'[|,]')).where((email) => email.trim().isNotEmpty).map((email) => email.trim()).toList();
 
   static const String timezone = String.fromEnvironment(
     'TIMEZONE',
     defaultValue: 'America/New_York'
   );
-  
+
+  static const String historicalSeriesEndpoint = String.fromEnvironment(
+    'HISTORICAL_SERIES_ENDPOINT',
+    defaultValue:
+        'https://us-central1-agrivoltaics-flutter-firebase.cloudfunctions.net/getHistoricalSeries'
+  );
+
+  static const String frostPredictionSeriesEndpoint = String.fromEnvironment(
+    'FROST_PREDICTION_SERIES_ENDPOINT',
+    defaultValue:
+        'https://us-central1-agrivoltaics-flutter-firebase.cloudfunctions.net/getFrostPredictionSeries'
+  );
+
   static const int numSites = 1;
   static const int numZones = 4;
 
@@ -67,7 +98,7 @@ extension TimeIntervalExtension on TimeInterval {
       case TimeUnit.second:
         return Duration(seconds: this.value);
       case TimeUnit.minute:
-        return Duration(minutes: this.value);
+        return Duration(minutes: this.value * 15); // changes the graph interval to 15 miute intervals 
       case TimeUnit.hour:
         return Duration(hours: this.value);
       case TimeUnit.day:
@@ -76,8 +107,6 @@ extension TimeIntervalExtension on TimeInterval {
         return Duration(days: this.value * 7);
       case TimeUnit.month:
         return Duration(days: this.value * 30);
-      default:
-        return null;
     }
   }
 }
@@ -97,8 +126,6 @@ extension TimeUnitExtension on TimeUnit {
         return 'w';
       case TimeUnit.month:
         return 'mo';
-      default:
-        return '';
     }
   }
 }
@@ -109,66 +136,8 @@ enum SensorMeasurement {
   light,
   rain,
   frost,
-  soil
-}
-
-extension SensorMeasurementExtension on SensorMeasurement {
-  String get fluxQuery {
-    switch (this) {
-      case SensorMeasurement.humidity:
-        return 'Humidity';
-      case SensorMeasurement.temperature:
-        return 'Fahrenheit';
-      case SensorMeasurement.light:
-        return 'Lux';
-      case SensorMeasurement.rain:
-        return 'Dryness Intensity';
-      case SensorMeasurement.frost:
-        return 'Radiation Fahrenheit';
-      case SensorMeasurement.soil:
-        return 'Soil Moisture';
-      default:
-        return '';
-    }
-  }
-
-  String get displayName {
-    switch (this) {
-      case SensorMeasurement.humidity:
-        return 'Humidity';
-      case SensorMeasurement.temperature:
-        return 'Temperature';
-      case SensorMeasurement.light:
-        return 'Light';
-      case SensorMeasurement.rain:
-        return 'Rain';
-      case SensorMeasurement.frost:
-        return 'Frost';
-      case SensorMeasurement.soil:
-        return 'Soil';
-      default:
-        return '';
-    }
-  }
-
-  String get unit {
-    switch (this) {
-      case SensorMeasurement.humidity:
-        return '%';
-      case SensorMeasurement.temperature:
-        return 'Fahrenheit';
-      case SensorMeasurement.light:
-        return 'Lux';
-      case SensorMeasurement.rain:
-        return '%';
-      case SensorMeasurement.frost:
-        return 'Radiation Fahrenheit';
-      case SensorMeasurement.soil:
-        return '%';
-      default:
-        return '';
-    }
-  }
+  soil,
+  rssi
 }
 
 // Where site selection will resolve to
